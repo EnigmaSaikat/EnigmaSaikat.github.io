@@ -1,770 +1,1025 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ASCII Particle Studio</title>
-
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
-
-:root {
-    --accent: #7df9c5;
-    --panel: rgba(12, 16, 23, .88);
-    --text: #f4f7fa;
-    --muted: #8993a1;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-html, body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #050709;
-    color: var(--text);
-    font-family: 'Space Mono', monospace;
-}
-
-#canvas {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-.topbar {
-    position: fixed;
-    z-index: 5;
-    top: 0;
-    left: 0;
-    right: 0;
-    padding: 22px 30px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    pointer-events: none;
-}
-
-.logo {
-    font-size: 14px;
-    font-weight: bold;
-    letter-spacing: -1px;
-    pointer-events: auto;
-}
-
-.logo span {
-    color: var(--accent);
-}
-
-.status {
-    color: var(--accent);
-    font-size: 9px;
-    letter-spacing: 1px;
-}
-
-.panel {
-    position: fixed;
-    z-index: 5;
-    top: 85px;
-    right: 25px;
-    width: 260px;
-    padding: 20px;
-    border: 1px solid rgba(255,255,255,.1);
-    border-radius: 12px;
-    background: var(--panel);
-    backdrop-filter: blur(20px);
-    box-shadow: 0 15px 50px rgba(0,0,0,.3);
-}
-
-.panel h3 {
-    color: var(--accent);
-    font-size: 11px;
-    margin-bottom: 20px;
-}
-
-.upload {
-    display: block;
-    width: 100%;
-    padding: 13px;
-    text-align: center;
-    background: var(--accent);
-    color: #06120d;
-    font-size: 10px;
-    font-weight: bold;
-    border-radius: 6px;
-    cursor: pointer;
-    margin-bottom: 20px;
-}
-
-input[type=file] {
-    display: none;
-}
-
-.control {
-    margin-bottom: 20px;
-}
-
-.control label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 9px;
-    color: #d2d8e0;
-    margin-bottom: 10px;
-}
-
-output {
-    color: var(--accent);
-}
-
-input[type=range] {
-    width: 100%;
-    accent-color: var(--accent);
-}
-
-button {
-    width: 100%;
-    padding: 12px;
-    background: #222b36;
-    border: 1px solid #303c49;
-    border-radius: 6px;
-    color: white;
-    font-family: inherit;
-    font-size: 9px;
-    cursor: pointer;
-    margin-top: 8px;
-}
-
-button:hover {
-    background: #303d4a;
-}
-
-button:disabled {
-    opacity: .5;
-    cursor: wait;
-}
-
-.placeholder {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    pointer-events: none;
-}
-
-.placeholder h1 {
-    font-size: clamp(35px, 7vw, 85px);
-    letter-spacing: -5px;
-}
-
-.placeholder h1 span {
-    color: var(--accent);
-}
-
-.placeholder p {
-    color: var(--muted);
-    font-size: 11px;
-    margin-top: 15px;
-}
-
-.bottom-info {
-    position: fixed;
-    z-index: 4;
-    left: 30px;
-    bottom: 25px;
-    color: #858d99;
-    font-size: 9px;
-    line-height: 1.8;
-    pointer-events: none;
-}
-
-@media(max-width: 600px) {
-    .panel {
-        top: auto;
-        bottom: 15px;
-        right: 12px;
-        width: 220px;
-        padding: 14px;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Animated ASCII Portrait</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-
-    .topbar {
-        padding: 18px;
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      color: #fff;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
     }
-
-    .bottom-info {
-        left: 15px;
-        top: 75px;
-        bottom: auto;
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: pointer;
     }
-
-    .placeholder h1 {
-        letter-spacing: -2px;
+    #emptyState {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      padding: 20px;
+      transition: opacity 0.4s ease;
+      z-index: 15;
     }
-}
-</style>
+    #emptyState.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #emptyState h1 {
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 19px;
+      font-weight: 500;
+      color: #e2e2e2;
+    }
+    #emptyState p {
+      font-size: 13px;
+      color: #777;
+    }
+    .empty-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .hero-btn {
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: #fff;
+      color: #000;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .hero-btn:hover {
+      background: #e6e6e6;
+      transform: scale(1.04);
+    }
+    .hero-btn.secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+    .hero-btn.secondary:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+    #toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(20, 20, 24, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #eee;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 30;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    /* Bottom-right minimal controls */
+    #cornerControls {
+      position: fixed;
+      right: 26px;
+      bottom: 26px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 20;
+      transition: opacity 0.3s ease;
+    }
+    #cornerControls.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(15, 15, 18, 0.76);
+      color: #fff;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 26px rgba(255, 255, 255, 0.16);
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+      transform: scale(1.07);
+    }
+    .icon-btn.small {
+      width: 36px;
+      height: 36px;
+      font-size: 15px;
+      opacity: 0.7;
+      box-shadow: none;
+    }
+    .icon-btn.small:hover {
+      opacity: 1;
+    }
+    .icon-btn.active {
+      border-color: #4ade80;
+      color: #4ade80;
+      opacity: 1;
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.3);
+    }
+    /* Collapsible settings drawer */
+    #panel {
+      position: fixed;
+      right: 26px;
+      bottom: 82px;
+      width: 268px;
+      max-height: calc(100vh - 110px);
+      overflow-y: auto;
+      background: rgba(16, 16, 19, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 20;
+    }
+    #panel.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    /* Dedicated Image Picker & Gallery Section */
+    .image-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .preview-box {
+      width: 100%;
+      height: 92px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .preview-box:hover {
+      border-color: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .preview-placeholder {
+      font-size: 12px;
+      color: #999;
+      text-align: center;
+      padding: 0 10px;
+    }
+    #thumbStrip {
+      display: none;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    #thumbStrip.has-items {
+      display: flex;
+    }
+    .thumb-item {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      cursor: pointer;
+      opacity: 0.65;
+      transition: opacity 0.15s, border-color 0.15s, transform 0.15s;
+    }
+    .thumb-item:hover {
+      opacity: 1;
+    }
+    .thumb-item.active {
+      border-color: #fff;
+      opacity: 1;
+    }
+    .thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .control {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #bbb;
+    }
+    .control-header span:last-child {
+      font-family: Consolas, monospace;
+      color: #fff;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #ffffff;
+      cursor: pointer;
+      height: 4px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s;
+    }
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .btn.primary {
+      background: #fff;
+      color: #000;
+      border-color: #fff;
+      font-weight: 600;
+    }
+    .btn.primary:hover {
+      background: #e2e2e2;
+    }
+    .hints {
+      font-size: 11px;
+      color: #888;
+      line-height: 1.5;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 8px;
+      text-align: center;
+    }
+    .hints b {
+      color: #ddd;
+    }
+  </style>
 </head>
-
 <body>
-
-<canvas id="canvas"></canvas>
-
-<header class="topbar">
-    <div class="logo">ASCII<span>.</span>STUDIO</div>
-    <div class="status">● PARTICLE ENGINE</div>
-</header>
-
-<div class="placeholder" id="placeholder">
-    <div>
-        <h1>Pixels into <span>Particles.</span></h1>
-        <p>Upload an image to create your ASCII artwork.</p>
+  <canvas id="canvas"></canvas>
+  <div id="emptyState">
+    <h1>Live Animated ASCII Portrait</h1>
+    <p>Drop a photo anywhere, or choose an option below</p>
+    <div class="empty-actions">
+      <button class="hero-btn" id="heroAddImageBtn">+ Add Image</button>
+      <button class="hero-btn secondary" id="heroWebcamBtn">Live Webcam</button>
     </div>
-</div>
-
-<aside class="panel">
-
-    <h3>PARTICLE CONTROLS</h3>
-
-    <label class="upload" for="imageInput">
-        + UPLOAD IMAGE
-    </label>
-
-    <input type="file" id="imageInput"
-           accept="image/png,image/jpeg,image/webp">
-
+    <p>Click anywhere for waves &bull; Space to replay &bull; H to hide UI &bull; F11 fullscreen</p>
+  </div>
+  <div id="toast"></div>
+  <div id="panel">
+    <div class="image-section">
+      <div class="preview-box" id="previewBox" title="Click to add image">
+        <img id="previewImg" alt="Selected photo" />
+        <div class="preview-placeholder" id="previewPlaceholder">+ Click to Add Image</div>
+      </div>
+      <div id="thumbStrip"></div>
+      <div class="btn-row">
+        <button class="btn primary" id="panelAddImageBtn">+ Add Image</button>
+        <button class="btn" id="panelAddVideoBtn">Add Video</button>
+      </div>
+    </div>
     <div class="control">
-        <label>
-            Particle Density
-            <output id="densityOutput">5</output>
-        </label>
-        <input type="range" id="density"
-               min="3" max="14" value="5">
+      <div class="control-header">
+        <span>Character Size</span>
+        <span id="sizeVal">8px</span>
+      </div>
+      <input type="range" id="sizeSlider" min="5" max="14" value="8" step="1" />
     </div>
-
     <div class="control">
-        <label>
-            Character Size
-            <output id="sizeOutput">9</output>
-        </label>
-        <input type="range" id="size"
-               min="5" max="18" value="9">
+      <div class="control-header">
+        <span>Live Shimmer</span>
+        <span id="shimmerVal">45%</span>
+      </div>
+      <input type="range" id="shimmerSlider" min="0" max="100" value="45" step="5" />
     </div>
-
     <div class="control">
-        <label>
-            Animation Speed
-            <output id="speedOutput">1.0</output>
-        </label>
-        <input type="range" id="speed"
-               min="0" max="3" step=".1" value="1">
+      <div class="control-header">
+        <span>Live Flow / Breathing</span>
+        <span id="flowVal">1.8</span>
+      </div>
+      <input type="range" id="flowSlider" min="0" max="6" value="1.8" step="0.2" />
     </div>
-
     <div class="control">
-        <label>
-            Mouse Interaction
-            <output id="mouseOutput">ON</output>
-        </label>
-        <input type="checkbox" id="mouseToggle" checked>
+      <div class="control-header">
+        <span>Click Wave Strength</span>
+        <span id="strengthVal">18</span>
+      </div>
+      <input type="range" id="strengthSlider" min="6" max="38" value="18" step="1" />
     </div>
-
-    <button id="resetBtn">RESET EFFECT</button>
-    <button id="downloadBtn">DOWNLOAD 4K PNG</button>
-
-</aside>
-
-<div class="bottom-info">
-    FULLSCREEN PARTICLE CANVAS<br>
-    ORIGINAL IMAGE RGB · 4K EXPORT
-</div>
-
-<script>
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
-
-const imageInput = document.getElementById("imageInput");
-const placeholder = document.getElementById("placeholder");
-
-const density = document.getElementById("density");
-const size = document.getElementById("size");
-const speed = document.getElementById("speed");
-const mouseToggle = document.getElementById("mouseToggle");
-
-const densityOutput = document.getElementById("densityOutput");
-const sizeOutput = document.getElementById("sizeOutput");
-const speedOutput = document.getElementById("speedOutput");
-const mouseOutput = document.getElementById("mouseOutput");
-
-const downloadBtn = document.getElementById("downloadBtn");
-
-const characters = " .,:;irsXA253hMHGS#9B&@";
-
-const sampleCanvas = document.createElement("canvas");
-const sampleCtx = sampleCanvas.getContext("2d", {
-    willReadFrequently: true
-});
-
-let image = null;
-let particles = [];
-
-let W = 0;
-let H = 0;
-let dpr = 1;
-let elapsed = 0;
-let lastFrame = 0;
-
-const mouse = {
-    x: -10000,
-    y: -10000,
-    active: false
-};
-
-// -----------------------------------
-// RESPONSIVE FULLSCREEN CANVAS
-// -----------------------------------
-
-function resize() {
-    W = window.innerWidth;
-    H = window.innerHeight;
-
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    if (image) {
-        buildParticles();
-    }
-}
-
-window.addEventListener("resize", resize);
-resize();
-
-// -----------------------------------
-// IMAGE FITTING
-// -----------------------------------
-
-function getImageBounds(targetWidth, targetHeight) {
-
-    const imageRatio = image.width / image.height;
-    const screenRatio = targetWidth / targetHeight;
-
-    let drawWidth;
-    let drawHeight;
-
-    // Contain: no stretching or cropping.
-    const fitScale = Math.min(
-        targetWidth / image.width,
-        targetHeight / image.height
-    );
-
-    drawWidth = image.width * fitScale;
-    drawHeight = image.height * fitScale;
-
-    return {
-        width: drawWidth,
-        height: drawHeight,
-        x: (targetWidth - drawWidth) / 2,
-        y: (targetHeight - drawHeight) / 2
+    <div class="control">
+      <div class="control-header">
+        <span>Color Boost</span>
+        <span id="boostVal">1.20x</span>
+      </div>
+      <input type="range" id="boostSlider" min="0.8" max="1.8" value="1.2" step="0.05" />
+    </div>
+    <div class="control">
+      <div class="control-header">
+        <span>Background Cutoff</span>
+        <span id="cutoffVal">20</span>
+      </div>
+      <input type="range" id="cutoffSlider" min="0" max="85" value="20" step="2" />
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="replayBtn">Replay Intro</button>
+      <button class="btn" id="hideBtn">Hide UI (H)</button>
+    </div>
+    <div class="hints">
+      <b>Click / Drag</b> ripples &bull; <b>&larr;/&rarr;</b> switch photos &bull; <b>I</b> add image
+    </div>
+  </div>
+  <div id="cornerControls">
+    <button class="icon-btn small" id="camBtn" title="Toggle Live Webcam (C)">&#128247;</button>
+    <button class="icon-btn small" id="settingsToggle" title="Settings (S)">&#9881;</button>
+    <button class="icon-btn" id="uploadBtn" title="Add Image (I)">+</button>
+  </div>
+  <!-- Dedicated image picker (supports selecting one or multiple images) -->
+  <input type="file" id="imageInput" accept="image/*" multiple hidden />
+  <!-- Separate video picker -->
+  <input type="file" id="videoInput" accept="video/*" hidden />
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const imageInput = document.getElementById("imageInput");
+    const videoInput = document.getElementById("videoInput");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const heroAddImageBtn = document.getElementById("heroAddImageBtn");
+    const heroWebcamBtn = document.getElementById("heroWebcamBtn");
+    const panelAddImageBtn = document.getElementById("panelAddImageBtn");
+    const panelAddVideoBtn = document.getElementById("panelAddVideoBtn");
+    const previewBox = document.getElementById("previewBox");
+    const previewImg = document.getElementById("previewImg");
+    const previewPlaceholder = document.getElementById("previewPlaceholder");
+    const thumbStrip = document.getElementById("thumbStrip");
+    const camBtn = document.getElementById("camBtn");
+    const settingsToggle = document.getElementById("settingsToggle");
+    const cornerControls = document.getElementById("cornerControls");
+    const panel = document.getElementById("panel");
+    const emptyState = document.getElementById("emptyState");
+    const toast = document.getElementById("toast");
+    const replayBtn = document.getElementById("replayBtn");
+    const hideBtn = document.getElementById("hideBtn");
+    const sizeSlider = document.getElementById("sizeSlider");
+    const shimmerSlider = document.getElementById("shimmerSlider");
+    const flowSlider = document.getElementById("flowSlider");
+    const strengthSlider = document.getElementById("strengthSlider");
+    const boostSlider = document.getElementById("boostSlider");
+    const cutoffSlider = document.getElementById("cutoffSlider");
+    const sizeVal = document.getElementById("sizeVal");
+    const shimmerVal = document.getElementById("shimmerVal");
+    const flowVal = document.getElementById("flowVal");
+    const strengthVal = document.getElementById("strengthVal");
+    const boostVal = document.getElementById("boostVal");
+    const cutoffVal = document.getElementById("cutoffVal");
+    const TIERS = [
+      ".:'`",
+      "-~;:",
+      "=+*/",
+      "17i!?",
+      "02345689",
+      "#%&$@WM"
+    ];
+    // Source state: "none" | "image" | "video" | "webcam"
+    let sourceMode = "none";
+    let imageGallery = [];   // [{ img, src, name }]
+    let activeImageIdx = -1;
+    let currentImage = null;
+    let videoEl = null;
+    let videoObjectUrl = null;
+    let webcamStream = null;
+    const offCanvas = document.createElement("canvas");
+    const offCtx = offCanvas.getContext("2d", { willReadFrequently: true });
+    let gridMeta = { cols: 0, rows: 0, cellW: 0, cellH: 0, offsetX: 0, offsetY: 0 };
+    let particles = [];
+    let waves = [];
+    let revealStart = 0;
+    let isPointerDown = false;
+    let lastDragWaveTime = 0;
+    let lastDragX = 0;
+    let lastDragY = 0;
+    const mouse = { x: -9999, y: -9999, active: false };
+    let toastTimer = null;
+    const settings = {
+      fontSize: 8,
+      liveShimmer: 0.45,
+      liveFlow: 1.8,
+      waveStrength: 18,
+      waveSpeed: 370,
+      waveBand: 68,
+      colorBoost: 1.2,
+      cutoff: 20
     };
-}
-
-// -----------------------------------
-// CREATE ASCII PARTICLES
-// -----------------------------------
-
-function buildParticles() {
-
-    if (!image) return;
-
-    particles = [];
-
-    const bounds = getImageBounds(W, H);
-
-    sampleCanvas.width = Math.max(1, Math.round(bounds.width));
-    sampleCanvas.height = Math.max(1, Math.round(bounds.height));
-
-    sampleCtx.clearRect(
-        0, 0,
-        sampleCanvas.width,
-        sampleCanvas.height
-    );
-
-    sampleCtx.drawImage(
-        image,
-        0, 0,
-        sampleCanvas.width,
-        sampleCanvas.height
-    );
-
-    const imageData = sampleCtx.getImageData(
-        0, 0,
-        sampleCanvas.width,
-        sampleCanvas.height
-    );
-
-    const data = imageData.data;
-
-    const gap = Number(density.value);
-    const fontSize = Number(size.value);
-
-    for (let y = 0; y < sampleCanvas.height; y += gap) {
-
-        for (let x = 0; x < sampleCanvas.width; x += gap) {
-
-            const index = (y * sampleCanvas.width + x) * 4;
-
-            const r = data[index];
-            const g = data[index + 1];
-            const b = data[index + 2];
-            const a = data[index + 3];
-
-            if (a < 20) continue;
-
-            const brightness =
-                (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-
-            // Use brighter characters for brighter image pixels.
-            const charIndex = Math.round(
-                brightness * (characters.length - 1)
-            );
-
-            const px = bounds.x + x;
-            const py = bounds.y + y;
-
-            particles.push({
-                x: px,
-                y: py,
-                homeX: px,
-                homeY: py,
-                r, g, b,
-                alpha: a / 255,
-                char: characters[charIndex],
-                phase: Math.random() * Math.PI * 2,
-                vx: 0,
-                vy: 0
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+    function randomChar(tierIdx) {
+      const set = TIERS[tierIdx];
+      return set[Math.floor(Math.random() * set.length)];
+    }
+    function boostChannel(v) {
+      return Math.min(255, Math.max(0, Math.round((v - 128) * settings.colorBoost + 136)));
+    }
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      rebuildActiveSource(false);
+    }
+    function computeGridLayout(srcW, srcH) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const fontSize = settings.fontSize;
+      const cellW = fontSize * 0.62;
+      const cellH = fontSize * 0.96;
+      const maxW = vw * 0.88;
+      const maxH = vh * 0.94;
+      const aspect = srcW / srcH;
+      let renderW = maxW;
+      let renderH = renderW / aspect;
+      if (renderH > maxH) {
+        renderH = maxH;
+        renderW = renderH * aspect;
+      }
+      const cols = Math.max(1, Math.floor(renderW / cellW));
+      const rows = Math.max(1, Math.floor(renderH / cellH));
+      const offsetX = (vw - cols * cellW) / 2;
+      const offsetY = (vh - rows * cellH) / 2;
+      offCanvas.width = cols;
+      offCanvas.height = rows;
+      gridMeta = { cols, rows, cellW, cellH, offsetX, offsetY, renderW, renderH };
+    }
+    function buildPhotoGrid(img, animateIntro = true) {
+      computeGridLayout(img.width, img.height);
+      const { cols, rows, cellW, cellH, offsetX, offsetY, renderW, renderH } = gridMeta;
+      offCtx.clearRect(0, 0, cols, rows);
+      offCtx.drawImage(img, 0, 0, cols, rows);
+      const { data } = offCtx.getImageData(0, 0, cols, rows);
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      const maxDist = Math.hypot(renderW / 2, renderH / 2) || 1;
+      particles = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i = (r * cols + c) * 4;
+          const red = data[i];
+          const green = data[i + 1];
+          const blue = data[i + 2];
+          const alpha = data[i + 3];
+          const luma = 0.299 * red + 0.587 * green + 0.114 * blue;
+          if (alpha < 128 || luma < settings.cutoff) continue;
+          const tier = Math.min(TIERS.length - 1, Math.floor((luma / 256) * TIERS.length));
+          const tx = offsetX + c * cellW;
+          const ty = offsetY + r * cellH;
+          const distFromCenter = Math.hypot(tx - cx, ty - cy);
+          const br = boostChannel(red);
+          const bg = boostChannel(green);
+          const bb = boostChannel(blue);
+          const baseChar = randomChar(tier);
+          particles.push({
+            tx,
+            ty,
+            dist: distFromCenter,
+            phase: Math.random() * Math.PI * 2,
+            r: br,
+            g: bg,
+            b: bb,
+            luma,
+            visible: true,
+            baseColor: `rgb(${br},${bg},${bb})`,
+            tier,
+            baseChar,
+            char: baseChar,
+            delay: animateIntro ? (distFromCenter / maxDist) * 1100 + Math.random() * 260 : 0
+          });
+        }
+      }
+      revealStart = animateIntro ? performance.now() : performance.now() - 3000;
+    }
+    function buildLiveVideoGrid(video, animateIntro = true) {
+      const vw = video.videoWidth || 640;
+      const vh = video.videoHeight || 480;
+      computeGridLayout(vw, vh);
+      const { cols, rows, cellW, cellH, offsetX, offsetY, renderW, renderH } = gridMeta;
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      const maxDist = Math.hypot(renderW / 2, renderH / 2) || 1;
+      particles = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const tx = offsetX + c * cellW;
+          const ty = offsetY + r * cellH;
+          const distFromCenter = Math.hypot(tx - cx, ty - cy);
+          particles.push({
+            tx,
+            ty,
+            dist: distFromCenter,
+            phase: Math.random() * Math.PI * 2,
+            r: 0,
+            g: 0,
+            b: 0,
+            luma: 0,
+            visible: false,
+            baseColor: "rgb(0,0,0)",
+            tier: 0,
+            baseChar: ".",
+            char: ".",
+            delay: animateIntro ? (distFromCenter / maxDist) * 900 + Math.random() * 200 : 0
+          });
+        }
+      }
+      revealStart = animateIntro ? performance.now() : performance.now() - 3000;
+    }
+    function sampleLiveVideoFrame() {
+      if (!videoEl || videoEl.readyState < 2) return;
+      const { cols, rows } = gridMeta;
+      if (cols === 0 || rows === 0) return;
+      offCtx.save();
+      if (sourceMode === "webcam") {
+        offCtx.translate(cols, 0);
+        offCtx.scale(-1, 1);
+      }
+      offCtx.drawImage(videoEl, 0, 0, cols, rows);
+      offCtx.restore();
+      const { data } = offCtx.getImageData(0, 0, cols, rows);
+      const total = cols * rows;
+      for (let idx = 0; idx < total; idx++) {
+        const p = particles[idx];
+        const i = idx * 4;
+        const red = data[i];
+        const green = data[i + 1];
+        const blue = data[i + 2];
+        const luma = 0.299 * red + 0.587 * green + 0.114 * blue;
+        if (luma < settings.cutoff) {
+          p.visible = false;
+          continue;
+        }
+        p.visible = true;
+        p.luma = luma;
+        const tier = Math.min(TIERS.length - 1, Math.floor((luma / 256) * TIERS.length));
+        if (tier !== p.tier) {
+          p.tier = tier;
+          p.baseChar = randomChar(tier);
+        }
+        p.r = boostChannel(red);
+        p.g = boostChannel(green);
+        p.b = boostChannel(blue);
+        p.baseColor = `rgb(${p.r},${p.g},${p.b})`;
+      }
+    }
+    function rebuildActiveSource(animateIntro) {
+      if (sourceMode === "image" && currentImage) {
+        buildPhotoGrid(currentImage, animateIntro);
+      } else if ((sourceMode === "video" || sourceMode === "webcam") && videoEl && videoEl.videoWidth) {
+        buildLiveVideoGrid(videoEl, animateIntro);
+      }
+    }
+    function stopVideoAndWebcam() {
+      if (webcamStream) {
+        webcamStream.getTracks().forEach(t => t.stop());
+        webcamStream = null;
+      }
+      if (videoEl) {
+        videoEl.pause();
+        videoEl.srcObject = null;
+        videoEl.src = "";
+        videoEl = null;
+      }
+      if (videoObjectUrl) {
+        URL.revokeObjectURL(videoObjectUrl);
+        videoObjectUrl = null;
+      }
+      camBtn.classList.remove("active");
+    }
+    function renderThumbnails() {
+      thumbStrip.innerHTML = "";
+      if (imageGallery.length <= 1) {
+        thumbStrip.classList.remove("has-items");
+        return;
+      }
+      thumbStrip.classList.add("has-items");
+      imageGallery.forEach((item, idx) => {
+        const btn = document.createElement("div");
+        btn.className = "thumb-item" + (idx === activeImageIdx && sourceMode === "image" ? " active" : "");
+        btn.title = item.name || `Image ${idx + 1}`;
+        const im = document.createElement("img");
+        im.src = item.src;
+        btn.appendChild(im);
+        btn.addEventListener("click", () => selectGalleryImage(idx, true));
+        thumbStrip.appendChild(btn);
+      });
+    }
+    function selectGalleryImage(idx, animateIntro = true) {
+      if (idx < 0 || idx >= imageGallery.length) return;
+      stopVideoAndWebcam();
+      activeImageIdx = idx;
+      const item = imageGallery[idx];
+      currentImage = item.img;
+      sourceMode = "image";
+      emptyState.classList.add("hidden");
+      previewImg.src = item.src;
+      previewImg.style.display = "block";
+      previewPlaceholder.style.display = "none";
+      waves = [];
+      buildPhotoGrid(currentImage, animateIntro);
+      renderThumbnails();
+    }
+    function addImagesFromFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith("image/"));
+      if (files.length === 0) return;
+      let loadedCount = 0;
+      const startIndex = imageGallery.length;
+      files.forEach((file, offset) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const src = e.target.result;
+          const img = new Image();
+          img.onload = () => {
+            imageGallery[startIndex + offset] = { img, src, name: file.name };
+            loadedCount++;
+            if (loadedCount === files.length) {
+              // Remove any gaps and activate the newest uploaded photo
+              imageGallery = imageGallery.filter(Boolean);
+              selectGalleryImage(imageGallery.length - 1, true);
+              if (imageGallery.length > 1) {
+                showToast(`${imageGallery.length} images added — use ← / → to switch`);
+              } else {
+                showToast("Image loaded — click anywhere for waves");
+              }
+            }
+          };
+          img.src = src;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    function loadVideoFile(file) {
+      if (!file || !file.type.startsWith("video/")) return;
+      stopVideoAndWebcam();
+      const v = document.createElement("video");
+      v.muted = true;
+      v.loop = true;
+      v.playsInline = true;
+      videoObjectUrl = URL.createObjectURL(file);
+      v.src = videoObjectUrl;
+      v.onloadedmetadata = () => {
+        videoEl = v;
+        sourceMode = "video";
+        emptyState.classList.add("hidden");
+        waves = [];
+        v.play();
+        buildLiveVideoGrid(v, true);
+        renderThumbnails();
+        showToast("Live video loaded — click anywhere for waves");
+      };
+    }
+    function spawnWave(x, y) {
+      if (sourceMode === "none") return;
+      waves.push({
+        x,
+        y,
+        startTime: performance.now(),
+        speed: settings.waveSpeed,
+        band: settings.waveBand,
+        amplitude: settings.waveStrength,
+        maxRadius: Math.hypot(window.innerWidth, window.innerHeight) * 1.15
+      });
+    }
+    function render(now) {
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+      if (sourceMode === "video" || sourceMode === "webcam") {
+        sampleLiveVideoFrame();
+      }
+      if (particles.length > 0) {
+        ctx.font = `bold ${settings.fontSize}px "JetBrains Mono", "Fira Code", Consolas, monospace`;
+        ctx.textBaseline = "top";
+        const activeWaves = [];
+        for (let w = 0; w < waves.length; w++) {
+          const wave = waves[w];
+          const age = (now - wave.startTime) / 1000;
+          const radius = age * wave.speed;
+          const pad = wave.band * 1.85;
+          if (radius - pad <= wave.maxRadius) {
+            const minR = Math.max(0, radius - pad);
+            const maxR = radius + pad;
+            activeWaves.push({
+              x: wave.x,
+              y: wave.y,
+              radius,
+              band: wave.band,
+              sigma2: 2 * (wave.band * 0.45) * (wave.band * 0.45),
+              amplitude: wave.amplitude,
+              decay: Math.max(0, 1 - radius / wave.maxRadius),
+              minR2: minR * minR,
+              maxR2: maxR * maxR
             });
+          }
         }
-    }
-}
-
-// -----------------------------------
-// IMAGE UPLOAD
-// -----------------------------------
-
-imageInput.addEventListener("change", event => {
-
-    const file = event.target.files[0];
-
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-        alert("Please select a valid image.");
-        return;
-    }
-
-    const url = URL.createObjectURL(file);
-    const newImage = new Image();
-
-    newImage.onload = () => {
-
-        image = newImage;
-
-        placeholder.style.display = "none";
-
-        buildParticles();
-
-        URL.revokeObjectURL(url);
-    };
-
-    newImage.onerror = () => {
-        alert("Image could not be loaded.");
-        URL.revokeObjectURL(url);
-    };
-
-    newImage.src = url;
-});
-
-// -----------------------------------
-// ANIMATION
-// -----------------------------------
-
-function animate(timestamp = 0) {
-
-    requestAnimationFrame(animate);
-
-    const delta = Math.min(
-        (timestamp - lastFrame) / 16.67 || 1,
-        2
-    );
-
-    lastFrame = timestamp;
-
-    const movement = Number(speed.value);
-
-    elapsed += 0.015 * movement * delta;
-
-    ctx.clearRect(0, 0, W, H);
-
-    if (!image) return;
-
-    const fontSize = Number(size.value);
-
-    ctx.font = `${fontSize}px "Space Mono", monospace`;
-    ctx.textBaseline = "middle";
-
-    for (const p of particles) {
-
-        let targetX = p.homeX +
-            Math.sin(elapsed + p.phase) * movement * 1.4;
-
-        let targetY = p.homeY +
-            Math.cos(elapsed + p.phase) * movement * 1.4;
-
-        if (mouseToggle.checked && mouse.active) {
-
-            const dx = targetX - mouse.x;
-            const dy = targetY - mouse.y;
-
-            const distance = Math.hypot(dx, dy);
-
-            const radius = 130;
-
-            if (distance < radius && distance > 0) {
-
-                const force = (radius - distance) / radius;
-
-                targetX += dx / distance * force * 55;
-                targetY += dy / distance * force * 55;
+        waves = waves.filter(w => ((now - w.startTime) / 1000) * w.speed - w.band * 1.85 <= w.maxRadius);
+        const elapsed = now - revealStart;
+        const waveCount = activeWaves.length;
+        const timeSec = now * 0.001;
+        const shimmerBase = settings.liveShimmer * 0.085;
+        const flowAmt = settings.liveFlow;
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          if (!p.visible) continue;
+          if (elapsed < p.delay) continue;
+          let alpha = 1;
+          let drawChar = p.baseChar;
+          const introAge = elapsed - p.delay;
+          if (introAge < 420) {
+            alpha = introAge / 420;
+            if (Math.random() < 0.35) {
+              p.char = randomChar(Math.floor(Math.random() * TIERS.length));
             }
-        }
-
-        p.vx += (targetX - p.x) * 0.09;
-        p.vy += (targetY - p.y) * 0.09;
-
-        p.vx *= 0.82;
-        p.vy *= 0.82;
-
-        p.x += p.vx * delta;
-        p.y += p.vy * delta;
-
-        ctx.fillStyle = `rgb(${p.r},${p.g},${p.b})`;
-
-        ctx.globalAlpha = p.alpha;
-
-        ctx.fillText(p.char, p.x, p.y);
-    }
-
-    ctx.globalAlpha = 1;
-}
-
-// -----------------------------------
-// POINTER INTERACTION
-// -----------------------------------
-
-canvas.addEventListener("pointermove", event => {
-
-    mouse.x = event.clientX;
-    mouse.y = event.clientY;
-    mouse.active = true;
-
-});
-
-canvas.addEventListener("pointerleave", () => {
-    mouse.active = false;
-});
-
-// -----------------------------------
-// CONTROLS
-// -----------------------------------
-
-density.addEventListener("input", () => {
-
-    densityOutput.textContent = density.value;
-
-    buildParticles();
-
-});
-
-size.addEventListener("input", () => {
-
-    sizeOutput.textContent = size.value;
-
-});
-
-speed.addEventListener("input", () => {
-
-    speedOutput.textContent =
-        Number(speed.value).toFixed(1);
-
-});
-
-mouseToggle.addEventListener("change", () => {
-
-    mouseOutput.textContent =
-        mouseToggle.checked ? "ON" : "OFF";
-
-});
-
-document.getElementById("resetBtn").addEventListener("click", () => {
-
-    density.value = 5;
-    size.value = 9;
-    speed.value = 1;
-    mouseToggle.checked = true;
-
-    densityOutput.textContent = "5";
-    sizeOutput.textContent = "9";
-    speedOutput.textContent = "1.0";
-    mouseOutput.textContent = "ON";
-
-    if (image) buildParticles();
-
-});
-
-// -----------------------------------
-// 4K EXPORT
-// -----------------------------------
-
-downloadBtn.addEventListener("click", async () => {
-
-    if (!image) {
-        alert("Upload an image first.");
-        return;
-    }
-
-    downloadBtn.disabled = true;
-    downloadBtn.textContent = "RENDERING 4K...";
-
-    try {
-
-        await document.fonts.ready;
-
-        const exportWidth = 3840;
-        const exportHeight = 2160;
-
-        const output = document.createElement("canvas");
-
-        output.width = exportWidth;
-        output.height = exportHeight;
-
-        const out = output.getContext("2d", {
-            willReadFrequently: false
-        });
-
-        out.fillStyle = "#050709";
-        out.fillRect(0, 0, exportWidth, exportHeight);
-
-        const bounds = getImageBounds(
-            exportWidth,
-            exportHeight
-        );
-
-        const sw = Math.max(1, Math.round(bounds.width));
-        const sh = Math.max(1, Math.round(bounds.height));
-
-        const sampling = document.createElement("canvas");
-        sampling.width = sw;
-        sampling.height = sh;
-
-        const samplingCtx = sampling.getContext("2d", {
-            willReadFrequently: true
-        });
-
-        samplingCtx.drawImage(image, 0, 0, sw, sh);
-
-        const pixels = samplingCtx.getImageData(
-            0, 0, sw, sh
-        ).data;
-
-        const scale = Math.min(
-            exportWidth / W,
-            exportHeight / H
-        );
-
-        const gap = Math.max(
-            2,
-            Math.round(Number(density.value) * scale)
-        );
-
-        const fontSize = Number(size.value) * scale;
-
-        out.font = `${fontSize}px "Space Mono", monospace`;
-        out.textBaseline = "middle";
-
-        for (let y = 0; y < sh; y += gap) {
-
-            for (let x = 0; x < sw; x += gap) {
-
-                const index = (y * sw + x) * 4;
-
-                const r = pixels[index];
-                const g = pixels[index + 1];
-                const b = pixels[index + 2];
-                const a = pixels[index + 3];
-
-                if (a < 20) continue;
-
-                const brightness =
-                    (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-
-                const charIndex = Math.round(
-                    brightness * (characters.length - 1)
-                );
-
-                out.fillStyle = `rgb(${r},${g},${b})`;
-                out.globalAlpha = a / 255;
-
-                out.fillText(
-                    characters[charIndex],
-                    bounds.x + x,
-                    bounds.y + y
-                );
+            drawChar = p.char;
+          } else {
+            if (shimmerBase > 0) {
+              const regionFactor = p.luma < 110 ? 1.4 : (p.luma < 175 ? 0.75 : 0.3);
+              if (Math.random() < shimmerBase * regionFactor) {
+                p.baseChar = randomChar(p.tier);
+              }
             }
+            drawChar = p.baseChar;
+          }
+          let dispX = 0;
+          let dispY = 0;
+          if (flowAmt > 0) {
+            dispX += Math.sin(timeSec * 1.7 + p.ty * 0.022 + p.tx * 0.007) * flowAmt;
+            dispY += Math.cos(timeSec * 1.35 + p.tx * 0.018 - p.ty * 0.009) * (flowAmt * 0.65);
+          }
+          let lift = 0;
+          if (shimmerBase > 0) {
+            const pulse = Math.sin(timeSec * 2.4 - p.dist * 0.016 + p.phase * 0.35);
+            if (pulse > 0.88) {
+              lift += Math.round((pulse - 0.88) * 180 * settings.liveShimmer);
+            }
+          }
+          if (mouse.active) {
+            const mdx = p.tx - mouse.x;
+            const mdy = p.ty - mouse.y;
+            const mdist2 = mdx * mdx + mdy * mdy;
+            if (mdist2 < 3600 && mdist2 > 1) {
+              const mdist = Math.sqrt(mdist2);
+              const mforce = (1 - mdist / 60) * 6;
+              dispX += (mdx / mdist) * mforce;
+              dispY += (mdy / mdist) * mforce;
+              if (Math.random() < 0.15) drawChar = randomChar(p.tier);
+            }
+          }
+          let waveEnergy = 0;
+          for (let w = 0; w < waveCount; w++) {
+            const aw = activeWaves[w];
+            const dx = p.tx - aw.x;
+            const dy = p.ty - aw.y;
+            const dist2 = dx * dx + dy * dy;
+            if (dist2 < aw.minR2 || dist2 > aw.maxR2) continue;
+            const dist = Math.sqrt(dist2);
+            const delta = dist - aw.radius;
+            const env = Math.exp(-(delta * delta) / aw.sigma2);
+            const ripple = Math.cos((delta / aw.band) * Math.PI * 1.6) * env * aw.decay;
+            if (dist > 0.001) {
+              const push = ripple * aw.amplitude;
+              dispX += (dx / dist) * push;
+              dispY += (dy / dist) * push;
+            }
+            waveEnergy += Math.abs(ripple);
+          }
+          if (alpha < 1) ctx.globalAlpha = alpha;
+          if (waveEnergy > 0.05) {
+            lift += Math.min(120, Math.round(waveEnergy * 105));
+            if (waveEnergy > 0.22 && Math.random() < 0.55) {
+              drawChar = randomChar(Math.min(TIERS.length - 1, p.tier + (Math.random() < 0.5 ? 1 : 0)));
+            }
+          }
+          if (lift > 0) {
+            ctx.fillStyle = `rgb(${Math.min(255, p.r + lift)},${Math.min(255, p.g + lift)},${Math.min(255, p.b + lift)})`;
+          } else {
+            ctx.fillStyle = p.baseColor;
+          }
+          ctx.fillText(drawChar, p.tx + dispX, p.ty + dispY);
+          if (alpha < 1) ctx.globalAlpha = 1;
         }
-
-        out.globalAlpha = 1;
-
-        const blob = await new Promise(resolve => {
-            output.toBlob(resolve, "image/png");
-        });
-
-        if (!blob) throw new Error("PNG encoding failed");
-
-        const url = URL.createObjectURL(blob);
-
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "ASCII-Particle-Art-4K.png";
-        link.click();
-
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-
-    } catch (error) {
-
-        console.error(error);
-        alert("4K export failed. Try a smaller source image.");
-
-    } finally {
-
-        downloadBtn.disabled = false;
-        downloadBtn.textContent = "DOWNLOAD 4K PNG";
-
+      }
+      requestAnimationFrame(render);
     }
-});
-
-// Start animation
-requestAnimationFrame(animate);
-
-</script>
-
+    async function toggleWebcam() {
+      if (sourceMode === "webcam") {
+        stopVideoAndWebcam();
+        if (currentImage) {
+          sourceMode = "image";
+          buildPhotoGrid(currentImage, false);
+          renderThumbnails();
+          showToast("Switched back to image");
+        } else {
+          sourceMode = "none";
+          particles = [];
+          emptyState.classList.remove("hidden");
+          showToast("Camera stopped");
+        }
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        stopVideoAndWebcam();
+        webcamStream = stream;
+        const v = document.createElement("video");
+        v.muted = true;
+        v.playsInline = true;
+        v.srcObject = stream;
+        v.onloadedmetadata = () => {
+          videoEl = v;
+          sourceMode = "webcam";
+          camBtn.classList.add("active");
+          emptyState.classList.add("hidden");
+          waves = [];
+          v.play();
+          buildLiveVideoGrid(v, true);
+          renderThumbnails();
+          showToast("Live webcam active — click anywhere for waves");
+        };
+      } catch (err) {
+        showToast("Camera access denied or unavailable");
+      }
+    }
+    function openImagePicker() {
+      imageInput.value = "";
+      imageInput.click();
+    }
+    // Click or drag anywhere on canvas for circular ripples
+    canvas.addEventListener("pointerdown", (e) => {
+      isPointerDown = true;
+      lastDragX = e.clientX;
+      lastDragY = e.clientY;
+      lastDragWaveTime = performance.now();
+      spawnWave(e.clientX, e.clientY);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
+      if (!isPointerDown) return;
+      const now = performance.now();
+      const moved = Math.hypot(e.clientX - lastDragX, e.clientY - lastDragY);
+      if (now - lastDragWaveTime > 110 && moved > 26) {
+        lastDragX = e.clientX;
+        lastDragY = e.clientY;
+        lastDragWaveTime = now;
+        spawnWave(e.clientX, e.clientY);
+      }
+    });
+    canvas.addEventListener("pointerleave", () => { mouse.active = false; });
+    window.addEventListener("pointerup", () => { isPointerDown = false; });
+    window.addEventListener("pointercancel", () => { isPointerDown = false; });
+    // Dedicated Add Image triggers
+    uploadBtn.addEventListener("click", openImagePicker);
+    heroAddImageBtn.addEventListener("click", openImagePicker);
+    panelAddImageBtn.addEventListener("click", openImagePicker);
+    previewBox.addEventListener("click", openImagePicker);
+    panelAddVideoBtn.addEventListener("click", () => {
+      videoInput.value = "";
+      videoInput.click();
+    });
+    heroWebcamBtn.addEventListener("click", toggleWebcam);
+    camBtn.addEventListener("click", toggleWebcam);
+    imageInput.addEventListener("change", (e) => addImagesFromFiles(e.target.files));
+    videoInput.addEventListener("change", (e) => loadVideoFile(e.target.files[0]));
+    settingsToggle.addEventListener("click", () => panel.classList.toggle("open"));
+    replayBtn.addEventListener("click", () => rebuildActiveSource(true));
+    function toggleUI() {
+      const hidden = cornerControls.classList.toggle("hidden");
+      if (hidden) panel.classList.remove("open");
+    }
+    hideBtn.addEventListener("click", toggleUI);
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("drop", (e) => {
+      e.preventDefault();
+      const files = Array.from(e.dataTransfer.files || []);
+      const imgs = files.filter(f => f.type.startsWith("image/"));
+      if (imgs.length > 0) {
+        addImagesFromFiles(imgs);
+      } else {
+        const vid = files.find(f => f.type.startsWith("video/"));
+        if (vid) loadVideoFile(vid);
+      }
+    });
+    // Live sliders
+    sizeSlider.addEventListener("input", () => {
+      settings.fontSize = Number(sizeSlider.value);
+      sizeVal.textContent = `${settings.fontSize}px`;
+      rebuildActiveSource(false);
+    });
+    shimmerSlider.addEventListener("input", () => {
+      settings.liveShimmer = Number(shimmerSlider.value) / 100;
+      shimmerVal.textContent = `${shimmerSlider.value}%`;
+    });
+    flowSlider.addEventListener("input", () => {
+      settings.liveFlow = Number(flowSlider.value);
+      flowVal.textContent = `${settings.liveFlow.toFixed(1)}`;
+    });
+    strengthSlider.addEventListener("input", () => {
+      settings.waveStrength = Number(strengthSlider.value);
+      strengthVal.textContent = `${settings.waveStrength}`;
+    });
+    boostSlider.addEventListener("input", () => {
+      settings.colorBoost = Number(boostSlider.value);
+      boostVal.textContent = `${settings.colorBoost.toFixed(2)}x`;
+      if (sourceMode === "image") rebuildActiveSource(false);
+    });
+    cutoffSlider.addEventListener("input", () => {
+      settings.cutoff = Number(cutoffSlider.value);
+      cutoffVal.textContent = `${settings.cutoff}`;
+      if (sourceMode === "image") rebuildActiveSource(false);
+    });
+    // Keyboard shortcuts
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && sourceMode !== "none") {
+        e.preventDefault();
+        rebuildActiveSource(true);
+      } else if (e.key.toLowerCase() === "i") {
+        openImagePicker();
+      } else if (e.key.toLowerCase() === "h") {
+        toggleUI();
+      } else if (e.key.toLowerCase() === "s") {
+        cornerControls.classList.remove("hidden");
+        panel.classList.toggle("open");
+      } else if (e.key.toLowerCase() === "c") {
+        toggleWebcam();
+      } else if (e.key === "ArrowRight" && imageGallery.length > 1) {
+        selectGalleryImage((activeImageIdx + 1) % imageGallery.length, true);
+      } else if (e.key === "ArrowLeft" && imageGallery.length > 1) {
+        selectGalleryImage((activeImageIdx - 1 + imageGallery.length) % imageGallery.length, true);
+      }
+    });
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    requestAnimationFrame(render);
+  </script>
 </body>
 </html>
